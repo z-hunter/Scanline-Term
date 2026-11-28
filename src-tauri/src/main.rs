@@ -872,6 +872,8 @@ fn slide_summon_window(window: &tauri::WebviewWindow, showing: bool) {
                             placement.showCmd = SW_SHOWMAXIMIZED as u32;
                             placement
                         };
+                        // Maximize first so restoring normal placement does not briefly resize the client area.
+                        unsafe { ShowWindow(hwnd as _, SW_SHOWMAXIMIZED); }
                         if unsafe { SetWindowPlacement(hwnd as _, &placement) } != 0 {
                             *SUMMON_NORMAL_PLACEMENT.lock().unwrap_or_else(|error| error.into_inner()) = None;
                             SUMMON_WAS_MAXIMIZED.store(false, Ordering::SeqCst);
