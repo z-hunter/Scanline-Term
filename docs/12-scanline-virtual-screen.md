@@ -14,10 +14,10 @@ The SVS repository is the technical source of truth for its architecture, public
 
 ## Dependency
 
-`package.json` pins SVS v2.2.4 to immutable commit `44381ad0b2583be8046737fccc1102c48612f2d7`. Do not replace it with a branch name or a mutable tag during normal application work.
+`package.json` pins SVS v2.2.5 to immutable commit `ce0560d82c9625ae39f22d8d68f451686d4d7e34`. Do not replace it with a branch name or a mutable tag during normal application work.
 
 ```json
-"scanline-virtual-screen": "https://codeload.github.com/z-hunter/Scanline-Virtual-Screen/tar.gz/44381ad0b2583be8046737fccc1102c48612f2d7"
+"scanline-virtual-screen": "https://codeload.github.com/z-hunter/Scanline-Virtual-Screen/tar.gz/ce0560d82c9625ae39f22d8d68f451686d4d7e34"
 ```
 
 `npm ci` installs the exact package commit recorded in `package-lock.json`. The public repository no longer needs contributor SSH access merely to install the dependency.
