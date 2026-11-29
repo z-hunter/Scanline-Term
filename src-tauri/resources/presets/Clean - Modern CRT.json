@@ -21,7 +21,7 @@
     "glowRadius": 7.5,
     "humBar": 0,
     "imageBrightness": 1,
-    "imageContrast": 1.05,
+    "imageContrast": 1.15,
     "imperfectSignal": 0,
     "maskStrength": 0.1,
     "maskType": "off",
@@ -44,12 +44,12 @@
   "terminal": {
     "cellHeightAdjustment": 0,
     "cellWidthAdjustment": 0,
-    "colorProfile": "windows-campbell",
+    "colorProfile": "chalkbox",
     "cursorBlink": true,
     "cursorBrightness": 0.35000000000000003,
     "cursorStyle": "underline",
-    "fontFamily": "Consolas",
-    "fontSize": 17
+    "fontFamily": "Iosevka Charon Mono",
+    "fontSize": 18
   },
   "virtualScreen": {
     "modeId": "physical-8x5"

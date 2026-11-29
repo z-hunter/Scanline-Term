@@ -20,7 +20,7 @@
     "glow": 1.15,
     "glowRadius": 7.5,
     "humBar": 0,
-    "imageBrightness": 1,
+    "imageBrightness": 1.05,
     "imageContrast": 1.1,
     "imperfectSignal": 0.05,
     "maskStrength": 0.15000000000000002,
@@ -37,19 +37,21 @@
     "reflexBarWidth": 1,
     "scanlineCount": 340,
     "scanlineIntensity": 0.7000000000000001,
+    "seamlessPseudographics": false,
     "showBezel": false,
     "vignette": 0.5
   },
   "schemaVersion": 1,
   "terminal": {
-    "cellHeightAdjustment": 0,
-    "cellWidthAdjustment": -1,
+    "cellHeightAdjustment": -2,
+    "cellWidthAdjustment": 0,
     "colorProfile": "cyberpunk",
     "cursorBlink": true,
     "cursorBrightness": 0,
     "cursorStyle": "block",
     "fontFamily": "IBM Plex Mono",
-    "fontSize": 18
+    "fontSize": 18,
+    "seamlessPseudographics": false
   },
   "virtualScreen": {
     "modeId": "physical-4x3"

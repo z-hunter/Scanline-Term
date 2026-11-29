@@ -23,7 +23,7 @@
     "imageBrightness": 1,
     "imageContrast": 1,
     "imperfectSignal": 0.05,
-    "maskStrength": 0.2,
+    "maskStrength": 0.15000000000000002,
     "maskType": "slot",
     "persistence": 1,
     "persistenceEnergy": 0.18,
@@ -37,6 +37,7 @@
     "reflexBarWidth": 1,
     "scanlineCount": 320,
     "scanlineIntensity": 0.5,
+    "seamlessPseudographics": true,
     "showBezel": false,
     "vignette": 0.8
   },
@@ -50,7 +51,8 @@
     "cursorStyle": "underline",
     "fallbackFont": "Nouveau IBM Stretch",
     "fontFamily": "Ac437 IBM VGA 9x16",
-    "fontSize": 18
+    "fontSize": 18,
+    "seamlessPseudographics": true
   },
   "virtualScreen": {
     "modeId": "800x600"

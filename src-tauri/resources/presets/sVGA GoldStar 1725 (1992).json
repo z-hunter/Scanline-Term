@@ -49,6 +49,7 @@
     "cursorBrightness": 0.25,
     "cursorStyle": "underline",
     "fontFamily": "Ac437 IBM VGA 9x16",
+    "fallbackFont": "Nouveau IBM Stretch",
     "fontSize": 26
   },
   "virtualScreen": {
