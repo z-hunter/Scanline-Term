@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { colorProfile } from 'scanline-virtual-screen/core';
-import { clonePresetSettings, DEFAULT_BROWSER_FORM_FACTOR, DEFAULT_CRT_SETTINGS, DEFAULT_PRESET_SETTINGS, DEFAULT_RESOLUTION, loadPresetSettings, loadStoredSettings, replaceLuaColorProfiles, shouldHideTabsBar, warnIfMissingColorProfile } from './settings';
+import { colorProfile, profileFromLegacyPreset } from 'scanline-virtual-screen/core';
+import { clonePresetSettings, DEFAULT_BROWSER_FORM_FACTOR, DEFAULT_CRT_SETTINGS, DEFAULT_PRESET_SETTINGS, DEFAULT_RESOLUTION, equalPresetSettings, loadPresetSettings, loadStoredSettings, replaceLuaColorProfiles, shouldHideTabsBar, warnIfMissingColorProfile } from './settings';
 
 describe('CRT settings', () => {
   it('defaults gallery card size to 100% and accepts only integer percentages from 80 to 200', () => {
@@ -276,6 +276,20 @@ describe('CRT settings', () => {
     expect(preset?.crt.consoleFont).toBe('Cascadia Mono');
     expect(preset?.crt.cursorStyle).toBe('bar');
     expect(preset?.crt.curvature).toBe(DEFAULT_CRT_SETTINGS.curvature);
+  });
+
+  it('defaults old presets to seamless pseudographics and preserves an explicit off value through profile save/load', () => {
+    const oldPreset = loadPresetSettings(JSON.stringify({ version: 1, resolution: '640x480', crt: {} }));
+    expect(oldPreset?.crt.seamlessPseudographics).toBe(true);
+
+    const disabled = loadPresetSettings(JSON.stringify({ version: 1, resolution: '640x480', crt: { seamlessPseudographics: false } }));
+    expect(disabled?.crt.seamlessPseudographics).toBe(false);
+    expect(equalPresetSettings(oldPreset!, disabled!)).toBe(false);
+    expect(clonePresetSettings(disabled!).crt.seamlessPseudographics).toBe(false);
+
+    const profile = profileFromLegacyPreset(disabled!);
+    expect(profile.terminal.seamlessPseudographics).toBe(false);
+    expect(loadPresetSettings(JSON.stringify(profile))?.crt.seamlessPseudographics).toBe(false);
   });
 
   it('preserves missing Lua palette references and warns once per catalog version', () => {

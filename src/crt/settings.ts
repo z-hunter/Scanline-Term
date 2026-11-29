@@ -293,6 +293,7 @@ export function loadStoredSettings(raw: string | null): StoredSettings {
     if (isBloomAlgorithm(value.crt.bloomAlgorithm)) result.crt.bloomAlgorithm = value.crt.bloomAlgorithm;
     if (isCursorStyle(value.crt.cursorStyle)) result.crt.cursorStyle = value.crt.cursorStyle;
     if (typeof value.crt.cursorBlink === 'boolean') result.crt.cursorBlink = value.crt.cursorBlink;
+    if (typeof value.crt.seamlessPseudographics === 'boolean') result.crt.seamlessPseudographics = value.crt.seamlessPseudographics;
   } catch {
     // Corrupt localStorage must never prevent the demo from starting.
   }
@@ -302,15 +303,15 @@ export function loadStoredSettings(raw: string | null): StoredSettings {
 export const DEFAULT_PRESET_SETTINGS: Readonly<PresetSettings> = Object.freeze({
   version: 1,
   resolution: DEFAULT_RESOLUTION,
-  crt: { ...DEFAULT_CRT_SETTINGS },
+  crt: { ...DEFAULT_CRT_SETTINGS, seamlessPseudographics: true },
 });
 
 export function clonePresetSettings(preset: PresetSettings): PresetSettings {
-  return { version: 1, resolution: preset.resolution, crt: { ...preset.crt } };
+  return { version: 1, resolution: preset.resolution, crt: { ...preset.crt, seamlessPseudographics: preset.crt.seamlessPseudographics ?? true } };
 }
 
 export function presetFromStored(stored: StoredSettings): PresetSettings {
-  return { version: 1, resolution: stored.resolution, crt: { ...stored.crt } };
+  return clonePresetSettings({ version: 1, resolution: stored.resolution, crt: stored.crt });
 }
 
 export function equalPresetSettings(left: PresetSettings, right: PresetSettings): boolean {
