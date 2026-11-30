@@ -21,7 +21,7 @@
     "@xterm/xterm": "^6.0.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "scanline-virtual-screen": "https://codeload.github.com/z-hunter/Scanline-Virtual-Screen/tar.gz/ce0560d82c9625ae39f22d8d68f451686d4d7e34"
+    "scanline-virtual-screen": "https://codeload.github.com/z-hunter/Scanline-Virtual-Screen/tar.gz/662ded1ef3dcbfd75845cc154d974b4f9d956441"
   },
   "devDependencies": {
     "@eslint/js": "9.39.1",
