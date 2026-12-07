@@ -1826,6 +1826,79 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
+    fn win32_input_mode_preserves_repeated_text_in_powershell_readline() {
+        use std::{
+            io::{Read, Write},
+            sync::mpsc,
+            thread,
+            time::{Duration, Instant},
+        };
+
+        use conpty_oxide::{blocking::Command, ConPtyBackend, SessionOptions};
+
+        let backend = ConPtyBackend::from_dir(dev_conpty_dir()).unwrap();
+        let mut command = Command::new("powershell.exe");
+        command.args(["-NoLogo"]);
+        let session = command
+            .spawn_with(SessionOptions::new().size(pty_size(120, 30).unwrap()).backend(backend))
+            .unwrap();
+        let conpty_oxide::blocking::SessionParts {
+            child: _child,
+            output: mut reader,
+            input: mut writer,
+            ..
+        } = session.into_parts();
+        let (sender, receiver) = mpsc::channel();
+        thread::spawn(move || loop {
+            let mut bytes = [0; 4096];
+            match reader.read(&mut bytes) {
+                Ok(0) => break,
+                Ok(count) if sender.send(bytes[..count].to_vec()).is_err() => break,
+                Ok(_) => {}
+                Err(_) => break,
+            }
+        });
+
+        let mut output = Vec::new();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !String::from_utf8_lossy(&output).contains("\x1b[?9001h") {
+            let timeout = deadline.saturating_duration_since(Instant::now());
+            assert!(!timeout.is_zero(), "PowerShell did not request Win32 Input Mode");
+            output.extend(receiver.recv_timeout(timeout).expect("PowerShell startup timed out"));
+        }
+
+        let pattern = "A&&B data/app.db ID=9876543210 AND x=XYZ|";
+        let body = format!("{}{}", pattern.repeat(3400 / pattern.len()), &pattern[..3400 % pattern.len()]);
+        assert_eq!(body.len(), 3400);
+        let command = format!("Write-Output ('__SCANLINE_RESULT__' + '{body}' + '__END__')");
+        let expected = format!("__SCANLINE_RESULT__{body}__END__");
+        assert!(!command.contains(&expected));
+        let mut input = String::new();
+        for unit in command.encode_utf16() {
+            input.push_str(&format!("\x1b[0;0;{unit};1;0;1_\x1b[0;0;0;0;0;1_"));
+        }
+        writer.write_all(input.as_bytes()).unwrap();
+        writer.flush().unwrap();
+
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !String::from_utf8_lossy(&output).contains("__END__'") {
+            let timeout = deadline.saturating_duration_since(Instant::now());
+            assert!(!timeout.is_zero(), "PowerShell did not echo the full input line");
+            output.extend(receiver.recv_timeout(timeout).expect("PowerShell input echo timed out"));
+        }
+
+        writer.write_all(b"\x1b[13;28;13;1;0;1_\x1b[13;28;0;0;0;1_").unwrap();
+        writer.flush().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !String::from_utf8_lossy(&output).contains(&expected) {
+            let timeout = deadline.saturating_duration_since(Instant::now());
+            assert!(!timeout.is_zero(), "PowerShell did not return the exact input text");
+            output.extend(receiver.recv_timeout(timeout).expect("PowerShell result timed out"));
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
     fn ctrl_c_interrupts_a_conpty_child() {
         use std::{io::{Read, Write}, sync::mpsc, thread, time::{Duration, Instant}};
 

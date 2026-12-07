@@ -41,7 +41,7 @@ The stage-1 manual matrix is intentionally scenario-based rather than screenshot
 | `parses_terminal_launch_arguments` / `routes_existing_local_documents_to_the_browser` / `treats_a_directory_as_shell_working_directory` / `rejects_a_missing_working_directory` | Launch parsing | Command arguments, local document, directory and invalid working-directory cases |
 | `unrelated_process_has_no_child` | Process lookup | Nonexistent process returns no child |
 | `bundled_conpty_streams_win32_input_request` | ConPTY integration | Spawns cmd.exe with bundled ConPTY, verifies `\x1b[?9001h` appears in output |
-| `win32_input_mode_delivers_function_key` | ConPTY + Win32 Input | Sends F1 Win32 input sequence to PowerShell `ReadKey`, verifies "F1" output |
+| `win32_input_mode_delivers_function_key` / `win32_input_mode_preserves_repeated_text_in_powershell_readline` | ConPTY + Win32 Input | Verifies F1 input and exact 3,400-character repeated text in interactive PowerShell |
 | `mcp.rs` unit tests | MCP broker | Stable socket naming, response IDs and JSON bridge payload basics |
 
 Run: `cd src-tauri && cargo test`

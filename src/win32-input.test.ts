@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { win32InputKey } from './win32-input';
+import { win32InputKey, win32InputText } from './win32-input';
 
 const key = (code: string, overrides: Partial<KeyboardEvent> = {}) => ({ key: code, code, altKey: false, ctrlKey: false, shiftKey: false, repeat: false, ...overrides } as KeyboardEvent);
 
 describe('Win32 Input Mode encoding', () => {
+  it('releases each layout-independent text character so repeated characters stay distinct', () => {
+    expect(win32InputText('&&')).toBe('\x1b[0;0;38;1;0;1_\x1b[0;0;0;0;0;1_\x1b[0;0;38;1;0;1_\x1b[0;0;0;0;0;1_');
+  });
+
   it('encodes Ctrl+H for VK events with empty code and physical code events while keeping lock modifiers', () => {
     const locks = (name: string) => name === 'CapsLock' || name === 'NumLock';
     const injectedH = key('h', { code: '', keyCode: 72, which: 72, ctrlKey: true, getModifierState: locks });
