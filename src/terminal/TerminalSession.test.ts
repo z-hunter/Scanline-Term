@@ -6,6 +6,7 @@ vi.mock('@tauri-apps/api/core', () => ({ isTauri: () => true, invoke: mocked.inv
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async (name: string, handler: (event: { payload: unknown }) => void) => { mocked.handlers.set(name, handler); return () => mocked.handlers.delete(name); }) }));
 
 import { initialProfile, scrollToBottomOnKey, TerminalSession } from './TerminalSession';
+import { win32InputText } from '../win32-input';
 
 describe('scrollToBottomOnKey', () => {
   it('keeps scrollback position for modifier and lock keys', () => {
@@ -99,12 +100,13 @@ describe('TerminalSession', () => {
     mocked.invoke.mockClear();
 
     const result = await session.sendAutomationInput({ kind: 'text', text: 'dir é Я🙂', submit: true });
+    const expectedInput = `${win32InputText('dir é Я🙂')}\x1b[13;28;13;1;0;1_\x1b[13;28;13;0;0;1_`;
 
     expect(mocked.invoke).toHaveBeenCalledExactlyOnceWith('write_terminal', {
       sessionId: session.id,
-      input: '\x1b[0;0;100;1;0;1_\x1b[0;0;105;1;0;1_\x1b[0;0;114;1;0;1_\x1b[0;0;32;1;0;1_\x1b[0;0;233;1;0;1_\x1b[0;0;32;1;0;1_\x1b[0;0;1071;1;0;1_\x1b[0;0;55357;1;0;1_\x1b[0;0;56898;1;0;1_\x1b[13;28;13;1;0;1_\x1b[13;28;13;0;0;1_',
+      input: expectedInput,
     });
-    expect(result).toEqual({ status: 'queued', kind: 'text', bytesQueued: new TextEncoder().encode('\x1b[0;0;100;1;0;1_\x1b[0;0;105;1;0;1_\x1b[0;0;114;1;0;1_\x1b[0;0;32;1;0;1_\x1b[0;0;233;1;0;1_\x1b[0;0;32;1;0;1_\x1b[0;0;1071;1;0;1_\x1b[0;0;55357;1;0;1_\x1b[0;0;56898;1;0;1_\x1b[13;28;13;1;0;1_\x1b[13;28;13;0;0;1_').length });
+    expect(result).toEqual({ status: 'queued', kind: 'text', bytesQueued: new TextEncoder().encode(expectedInput).length });
     session.dispose();
   });
 
